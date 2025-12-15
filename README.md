@@ -17,30 +17,42 @@ The focus is on:
 
 ## 🧱 Project Structure
 
-```text
-project/
-│
-├── controllers/        # Training, inference, and evaluation scripts
+```notebooks/
+└── 01_load_data_explore.ipynb
+
+src/
+├── controllers/
+│   ├── __init__.py
 │   ├── train.py
 │   ├── infer.py
 │   ├── predict_image.py
 │   ├── recognize_parseq.py
 │   └── eval_samples.py
 │
-├── helpers/            # Dataset processing and utilities
-│   ├── config.py
-│   ├── utils.py
-│   ├── dataset.py
+├── helpers/
+│   ├── __init__.py
 │   ├── build_word_dataset.py
-│   ├── split_data.py
+│   ├── config.py
+│   ├── dataset.py
 │   ├── download_data.py
-│   └── inspect_dataset.py
+│   ├── inspect_dataset.py
+│   ├── split_data.py
+│   └── utils.py
 │
-├── models/             # Model definitions
+├── models/
+│   ├── __init__.py
 │   ├── model.py
 │   └── charset.py
 │
-└── README.md
+├── main.py
+└── __init__.py
+
+.env.example
+requirements.txt
+README.md
+.gitignore
+LICENSE
+
 ```
 
 ---
