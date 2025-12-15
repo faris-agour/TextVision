@@ -1,25 +1,178 @@
 # 📘 Handwritten English OCR Project  
-*A comprehensive pipeline for visualizing, understanding, and preparing polygon-annotated handwritten text for next-generation OCR models.*
+
+*A structured pipeline for exploring, validating, and preparing polygon-annotated handwritten English datasets.*
+
+---
 
 ## 🔎 Project Overview
-This project focuses on building a modern OCR pipeline for handwritten English datasets where each image is paired with a detailed JSON annotation file.
 
-Unlike traditional bounding-box OCR datasets, this dataset provides polygon-level annotations (four-point quadrilaterals) for each word, enabling high-precision text localization and richer structural understanding.
+This project provides a **step-by-step OCR data pipeline** for handwritten English text datasets annotated at the **polygon (quadrilateral) level**.
 
-## ✨ Key Features
-- **Image–JSON Pairing Engine**
-- **Polygon-Based Word Visualization**
-- **Human-Readable Annotation Parsing**
-- **Dataset Integrity Tools**
-- **Colab-Optimized Workflow**
+The focus is on:
+- Understanding polygon annotations  
+- Validating dataset integrity  
+- Preparing clean inputs for OCR model training and inference  
 
-## 🚧 Upcoming Features & Roadmap
-- PyTorch Dataset + DataLoader  
-- Baseline OCR Model Training  
-- Text-Line Reconstruction  
-- Export to COCO-Text / YOLO formats  
-- Interactive Annotation Viewer  
-- Full OCR Pipeline (image → polygons → text → LLM)
+---
 
-## 🧩 Why This Project Matters
-Handwritten OCR is challenging due to irregular writing, angles, distortion, and variation. Polygon-based annotation gives superior accuracy and flexibility for modern OCR systems.
+## 🧱 Project Structure
+
+```text
+project/
+│
+├── controllers/        # Training, inference, and evaluation scripts
+│   ├── train.py
+│   ├── infer.py
+│   ├── predict_image.py
+│   ├── recognize_parseq.py
+│   └── eval_samples.py
+│
+├── helpers/            # Dataset processing and utilities
+│   ├── config.py
+│   ├── utils.py
+│   ├── dataset.py
+│   ├── build_word_dataset.py
+│   ├── split_data.py
+│   ├── download_data.py
+│   └── inspect_dataset.py
+│
+├── models/             # Model definitions
+│   ├── model.py
+│   └── charset.py
+│
+└── README.md
+```
+
+---
+
+## 🧩 Pipeline Breakdown (Files, Steps, Outputs)
+
+### 1️⃣ Dataset Download & Setup
+**File:** `helpers/download_data.py`
+
+**Output:**
+```
+data/
+├── images/
+└── annotations/
+```
+
+**Run:**
+```bash
+python -m helpers.download_data
+```
+
+---
+
+### 2️⃣ Dataset Inspection & Validation
+**File:** `helpers/inspect_dataset.py`
+
+**Output:** Console validation report
+
+**Run:**
+```bash
+python -m helpers.inspect_dataset
+```
+
+---
+
+### 3️⃣ Dataset Parsing & Loading
+**File:** `helpers/dataset.py`
+
+**Output:** Parsed dataset objects (used internally)
+
+---
+
+### 4️⃣ Word-Level Dataset Construction
+**File:** `helpers/build_word_dataset.py`
+
+**Output:**
+```
+data/word_dataset/
+├── images/
+└── labels.txt
+```
+
+**Run:**
+```bash
+python -m helpers.build_word_dataset
+```
+
+---
+
+### 5️⃣ Dataset Splitting
+**File:** `helpers/split_data.py`
+
+**Output:**
+```
+data/
+├── train/
+├── val/
+└── test/
+```
+
+**Run:**
+```bash
+python -m helpers.split_data
+```
+
+---
+
+### 6️⃣ Model Definition
+**Files:** `models/model.py`, `models/charset.py`
+
+**Output:** OCR model architecture
+
+---
+
+### 7️⃣ Model Training
+**File:** `controllers/train.py`
+
+**Output:**
+```
+checkpoints/
+└── model.pth
+```
+
+**Run:**
+```bash
+python -m controllers.train
+```
+
+---
+
+### 8️⃣ Inference & Prediction
+**Files:** `controllers/infer.py`, `controllers/predict_image.py`, `controllers/recognize_parseq.py`
+
+**Run Example:**
+```bash
+python -m controllers.predict_image --image path/to/image.jpg
+```
+
+---
+
+### 9️⃣ Evaluation
+**File:** `controllers/eval_samples.py`
+
+**Run:**
+```bash
+python -m controllers.eval_samples
+```
+
+---
+
+## ▶️ Recommended Run Order
+```
+1. download_data.py
+2. inspect_dataset.py
+3. build_word_dataset.py
+4. split_data.py
+5. train.py
+6. infer.py / predict_image.py
+7. eval_samples.py
+```
+
+---
+
+## 📌 Project Status
+🚧 Under active development
