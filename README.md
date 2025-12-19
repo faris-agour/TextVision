@@ -177,11 +177,6 @@ Predicted words are grouped into lines based on:
 - Left-to-right ordering
 
 This restores the original reading flow of the document.
-
-<p align="center">
-  <img alt="layout_result" src="https://github.com/user-attachments/assets/f3cc87d3-f3fa-4dcc-91bc-739ebc5ec769" width="900"/>
-</p>
-
 ---
 
 ## Full OCR Pipeline (Production)
