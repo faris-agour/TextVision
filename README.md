@@ -2,7 +2,7 @@
 
 TextVision is a full **end-to-end Optical Character Recognition (OCR) pipeline** designed to convert real-world document images (handwritten or printed) into clean, structured text.
 
-The system combines:
+It combines:
 - Deep learning–based **text detection**
 - Transformer-based **text recognition**
 - Robust **layout & reading-order reconstruction**
@@ -22,7 +22,7 @@ Many educational, administrative, and historical documents still exist only on p
 
 ## System Overview
 
-```
+```text
 Input Image
    ↓
 Text Detection (CRAFT)
@@ -36,14 +36,15 @@ Layout Reconstruction
 Final Text Output
 ```
 
-<img width="1282" height="312" alt="image" src="https://github.com/user-attachments/assets/cbf00997-0e7b-45ae-84ae-93e8700f2691" />
-
+<p align="center">
+  <img alt="pipeline_overview" src="https://github.com/user-attachments/assets/cbf00997-0e7b-45ae-84ae-93e8700f2691" width="900"/>
+</p>
 
 ---
 
 ## Project Structure
 
-```
+```text
 TextVision/
 ├── data/               # datasets, crops, checkpoints
 ├── src/
@@ -56,13 +57,11 @@ TextVision/
 └── README.md
 ```
 
-> If your current `src/` folder is still flat, you can keep it as-is. This structure is the recommended target once you refactor.
+> If your current `src/` folder is still flat, you can keep it as-is. The structure above is the recommended target once you refactor.
 
 ---
 
 ## Installation
-
-Install requirements:
 
 ```bash
 pip install -r requirements.txt
@@ -74,13 +73,14 @@ pip install -r requirements.txt
 
 We use **CRAFT (Character Region Awareness for Text)** to detect text regions.
 
-**Advantages:**
-- Handles irregular shapes
-- Works well on handwritten text
-- Produces high-quality word regions
+**Why CRAFT**
+- Handles irregular shapes (curved / rotated / dense text)
+- Works well on handwritten strokes
+- Produces high-quality word regions for recognition
 
-<img width="628" height="376" alt="image" src="https://github.com/user-attachments/assets/137013b0-9e7e-4756-a91d-72bb005cf354" />
-
+<p align="center">
+  <img alt="craft_detection" src="https://github.com/user-attachments/assets/137013b0-9e7e-4756-a91d-72bb005cf354" width="720"/>
+</p>
 
 Typical commands:
 
@@ -94,21 +94,29 @@ python -m src.crop_rois path/to/image.jpg data/crops
 ## Word Dataset Construction
 
 Detected text regions are:
-1. Cropped
+1. Cropped (word/line regions)
 2. Perspective-warped (when applicable)
 3. Saved as word images
 4. Paired with ground-truth labels
 
-📷 **We take a pic like this to the CRAFT model**
-![sample2](https://github.com/user-attachments/assets/324b0fe1-3935-4b2c-80d1-eecca589e619)
+### Example Flow (Input → Crops)
 
+**1) Input image**
+<p align="center">
+  <img alt="dataset_input" src="https://github.com/user-attachments/assets/324b0fe1-3935-4b2c-80d1-eecca589e619" width="720"/>
+</p>
 
+**2) Cropped word regions**
+<p align="center">
+  <img alt="dataset_crops" src="https://github.com/user-attachments/assets/e91e22b9-1640-4804-bf33-4c931d548e0c" width="560"/>
+</p>
 
-📷 **then after CRAFTING and CROPPING the image will be look like this**
-<img width="418" height="250" alt="cropped" src="https://github.com/user-attachments/assets/e91e22b9-1640-4804-bf33-4c931d548e0c" />
+**3) Polygon / geometry visualization**
+<p align="center">
+  <img alt="polygon_visualization" src="https://github.com/user-attachments/assets/7d43d91c-cbc7-46ec-a895-ba5599b4f5fa" width="720"/>
+</p>
 
-**and finally we take each cropped image with its label to the CRNN model**
-Build dataset:
+### Build the dataset
 
 ```bash
 python -m src.build_word_dataset --split train --overwrite
@@ -126,21 +134,21 @@ Inspect samples:
 python -m src.inspect_dataset --split train --n 12 --out preview.png
 ```
 
-<img width="663" height="297" alt="polygon" src="https://github.com/user-attachments/assets/7d43d91c-cbc7-46ec-a895-ba5599b4f5fa" />
-
-
 ---
 
 ## Text Recognition
----
 
 ### Models Supported
 
-- **CRNN + CTC** (baseline / lightweight)
-<img width="685" height="484" alt="image" src="https://github.com/user-attachments/assets/9b391afe-a653-4412-a194-b6cdec55165c" />
+**1) CRNN + CTC (baseline / lightweight)**  
+<p align="center">
+  <img alt="crnn_arch" src="https://github.com/user-attachments/assets/9b391afe-a653-4412-a194-b6cdec55165c" width="720"/>
+</p>
 
-- **PARSeq** (Transformer-based, strong performance)
-<img width="1024" height="336" alt="image" src="https://github.com/user-attachments/assets/2253df60-27b4-4d4f-934a-c4aedf242ad8" />
+**2) PARSeq (Transformer-based / strong performance)**  
+<p align="center">
+  <img alt="parseq_arch" src="https://github.com/user-attachments/assets/2253df60-27b4-4d4f-934a-c4aedf242ad8" width="900"/>
+</p>
 
 ---
 
@@ -158,26 +166,29 @@ python -m src.eval_samples --ckpt data/checkpoints/crnn_epoch020.pth --max_batch
 
 ### PARSeq (recommended)
 
-You can train/evaluate PARSeq using the `parseq` repository and then run inference inside TextVision.
+You can train/evaluate PARSeq using the external `parseq` repository and then run inference inside TextVision.
 
 ---
 
 ## Layout Reconstruction
 
-Word predictions are grouped into lines based on:
+Predicted words are grouped into lines based on:
 - Y-coordinate proximity
 - Left-to-right ordering
 
 This restores the original reading flow of the document.
 
-![ocrresult](https://github.com/user-attachments/assets/f3cc87d3-f3fa-4dcc-91bc-739ebc5ec769)
-
+<p align="center">
+  <img alt="layout_result" src="https://github.com/user-attachments/assets/f3cc87d3-f3fa-4dcc-91bc-739ebc5ec769" width="900"/>
+</p>
 
 ---
 
 ## Full OCR Pipeline (Production)
 
-One command from **image → text** (detector + recognizer + layout):  # **leave ckpt path empty if u want tou use PARSeq model**
+One command from **image → text** (detector + recognizer + layout).
+
+> If you want to use PARSeq, leave the CRNN checkpoint path empty (or pass an empty string) depending on your pipeline implementation.
 
 ```bash
 python -m src.ocr_pipeline path/to/note.jpg data/crops path/to/recognizer_ckpt
@@ -186,8 +197,9 @@ python -m src.ocr_pipeline path/to/note.jpg data/crops path/to/recognizer_ckpt
 Outputs (example):
 - `data/crops/<image_stem>/ocr_lines.txt` (line-level)
 
-![comparison_parseq](https://github.com/user-attachments/assets/fc8b31aa-f008-468e-bbff-10b65597ffa1)
-
+<p align="center">
+  <img alt="comparison_parseq" src="https://github.com/user-attachments/assets/fc8b31aa-f008-468e-bbff-10b65597ffa1" width="900"/>
+</p>
 
 ---
 
@@ -201,32 +213,36 @@ The final line-level output is ready for:
 
 Example flow:
 1) OCR → `ocr_lines.txt`
-2) Send text to LLM with a prompt like:
+2) Send text to an LLM with a prompt such as:
    - “Summarize these notes”
    - “Extract key topics”
    - “Generate flashcards”
 
 ---
 
-## Results (Example)
+## Results
 
 | Model   | Exact Match Accuracy |
 |--------|----------------------|
 | CRNN   | ~0.81 (example)      |
 | PARSeq | ~0.94 (example)      |
 
-## Testing real example:
-![comparison_input](https://github.com/user-attachments/assets/a0893159-0e09-40c4-b397-314148ab3c18)
+### Testing a real example
 
+**Input**
+<p align="center">
+  <img alt="comparison_input" src="https://github.com/user-attachments/assets/a0893159-0e09-40c4-b397-314148ab3c18" width="900"/>
+</p>
 
-**CRNN Model results example:**
-![comparison_crnn](https://github.com/user-attachments/assets/65e436f8-9fa6-4e92-85ed-1e6ce1c0e222)
+**CRNN output**
+<p align="center">
+  <img alt="comparison_crnn" src="https://github.com/user-attachments/assets/65e436f8-9fa6-4e92-85ed-1e6ce1c0e222" width="900"/>
+</p>
 
-
-
-**PARSeq Model results example:**
-![comparison_parseq](https://github.com/user-attachments/assets/37a7b2ea-c3f9-4a02-a89d-8a08644740b9)
-
+**PARSeq output**
+<p align="center">
+  <img alt="comparison_parseq" src="https://github.com/user-attachments/assets/37a7b2ea-c3f9-4a02-a89d-8a08644740b9" width="900"/>
+</p>
 
 ---
 
@@ -235,7 +251,7 @@ Example flow:
 - Line-level confidence scoring
 - Arabic handwriting support
 - LLM-assisted error correction
-- Use it in medical reports 
+- Applying the pipeline to medical reports
 
 ---
 
