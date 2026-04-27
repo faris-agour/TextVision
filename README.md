@@ -1,4 +1,4 @@
-# TextVision — End-to-End OCR System for Handwritten & Printed Text
+# TextVision : End-to-End OCR System for Handwritten & Printed Text
 
 TextVision is a full **end-to-end Optical Character Recognition (OCR) pipeline** designed to convert real-world document images (handwritten or printed) into clean, structured text.
 
@@ -249,7 +249,3 @@ Example flow:
 - Applying the pipeline to medical reports
 
 ---
-
-## Author
-
-TextVision Project — Computer Engineering (OCR & Vision Systems)
